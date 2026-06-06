@@ -16,6 +16,7 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
     uint256 public claimAmount = 500 * 1e18;
     uint256 public claimFee = 0.008 ether;
     uint256 public maxBuyPerTx = 5 ether;
+    uint256 public referralReward = 50 * 1e18; // 50 tokens referral reward
 
     address public taxWallet = 0x4BB80987086B4366a695f8AcE5b0c8Da10896a99;
 
@@ -23,11 +24,13 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
 
     event TokensPurchased(address indexed buyer, uint256 bnbAmount, uint256 tokenAmount);
     event TokensClaimed(address indexed user, uint256 tokenAmount);
+    event ReferralPaid(address indexed referrer, address indexed referee, uint256 amount);
     event BNBWithdrawn(uint256 amount);
     event TokensDeposited(uint256 amount);
     event TokensPerBNBUpdated(uint256 newRate);
     event ClaimFeeUpdated(uint256 newFee);
     event ClaimAmountUpdated(uint256 newAmount);
+    event ReferralRewardUpdated(uint256 newAmount);
     event MaxBuyUpdated(uint256 newLimit);
     event TaxDistributed(uint256 amount);
     event TaxWalletUpdated(address newWallet);
@@ -63,7 +66,7 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
         emit TokensPurchased(msg.sender, msg.value, tokenAmount);
     }
 
-    function claimTokens() external payable nonReentrant whenNotPaused {
+    function claimTokens(address referrer) external payable nonReentrant whenNotPaused {
         require(msg.value >= claimFee, "Insufficient claim fee");
         require(token.balanceOf(address(this)) >= claimAmount, "Insufficient tokens");
         require(!hasClaimed[msg.sender], "Already claimed");
@@ -78,9 +81,17 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
             emit TaxDistributed(tax);
         }
 
+        // Transfer claim rewards to user
         token.safeTransfer(msg.sender, claimAmount);
-
         emit TokensClaimed(msg.sender, claimAmount);
+
+        // Process referral reward directly through contract if a valid referrer is passed
+        if (referrer != address(0) && referrer != msg.sender) {
+            if (token.balanceOf(address(this)) >= referralReward) {
+                token.safeTransfer(referrer, referralReward);
+                emit ReferralPaid(referrer, msg.sender, referralReward);
+            }
+        }
     }
 
     function withdrawBNB() external onlyOwner nonReentrant {
@@ -118,6 +129,11 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
         emit ClaimAmountUpdated(newAmount);
     }
 
+    function setReferralReward(uint256 newAmount) external onlyOwner {
+        referralReward = newAmount;
+        emit ReferralRewardUpdated(newAmount);
+    }
+
     function setMaxBuyPerTx(uint256 newLimit) external onlyOwner {
         require(newLimit > 0, "Invalid limit");
         maxBuyPerTx = newLimit;
@@ -132,6 +148,11 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
 
     function pause() external onlyOwner {
         _pause();
+    }
+
+    // Deprecated claimTokens() overload to prevent compile errors for legacy frontends
+    function claimTokens() external payable nonReentrant whenNotPaused {
+        revert("Use claimTokens(address referrer)");
     }
 
     function unpause() external onlyOwner {

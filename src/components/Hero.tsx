@@ -1,174 +1,202 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
-import Image from 'next/image';
-import { useTokenData } from '../hooks/useTokenData';
+import { useState, useEffect } from 'react';
+import { ShieldCheck, Award, Flame, Users, Calendar } from 'lucide-react';
+import { useLiveStats } from '@/hooks/useLiveStats';
 
 export default function Hero() {
-    const { totalSupply, totalBurnt, isLoading, name, symbol } = useTokenData();
-    const ticker = symbol !== '...' ? `$${symbol}` : '$...';
+    const liveStats = useLiveStats();
+
+    // Dynamic countdown timer for the card ending on June 30, 2026
+    const [timeLeft, setTimeLeft] = useState({
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+    });
+
+    useEffect(() => {
+        const targetDate = new Date('2026-06-30T00:00:00Z').getTime();
+
+        const updateTimer = () => {
+            const now = Date.now();
+            const difference = targetDate - now;
+
+            if (difference <= 0) {
+                setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+                return;
+            }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            setTimeLeft({ days, hours, minutes, seconds });
+        };
+
+        updateTimer();
+        const interval = setInterval(updateTimer, 1000);
+        return () => clearInterval(interval);
+    }, []);
+
+    const formatNumber = (num: number) => num.toString().padStart(2, '0');
 
     return (
-        <section className="relative h-screen w-full overflow-hidden bg-black flex items-center">
-            {/* Animated background glow */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div
-                    className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
-                    style={{
-                        background: 'radial-gradient(circle, rgba(245,166,35,0.18) 0%, rgba(212,136,6,0.08) 50%, transparent 80%)',
-                        filter: 'blur(40px)',
-                        animation: 'pulse-glow 4s ease-in-out infinite',
-                    }}
-                />
+        <section 
+            id="hero" 
+            className="relative min-h-screen w-full flex items-center pt-24 overflow-hidden z-10 select-none bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/banner-ng.jpg')" }}
+        >
+            {/* Background Overlay to ensure text readability */}
+            <div className="absolute inset-0 bg-black/65 pointer-events-none z-0" />
+
+            {/* Split Decorative Background Glows */}
+            <div className="absolute inset-0 pointer-events-none z-0">
+                <div className="absolute left-[15%] top-[25%] w-[450px] h-[450px] rounded-full bg-binance-gold/5 blur-[120px] hero-glow-left" />
+                <div className="absolute right-[15%] bottom-[15%] w-[550px] h-[550px] rounded-full bg-usdt-green/5 blur-[140px] hero-glow-right" />
             </div>
 
-            {/* Live Ticker */}
-            <div className="absolute top-24 w-full bg-[#F5A623]/20 border-b border-[#F5A623]/30 backdrop-blur-md z-40 py-2 overflow-hidden flex whitespace-nowrap">
-                <motion.div
-                    animate={{ x: ["100%", "-100%"] }}
-                    transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-                    className="flex gap-12 text-[#F5A623] font-mono text-sm uppercase tracking-widest"
-                >
-                    <span>🚀 {ticker} Live Price: $0.000420 (+5.4%)</span>
-                    <span>🔥 Total Burnt: {isLoading ? '...' : totalBurnt}</span>
-                    <span>💎 Total Supply: {isLoading ? '...' : totalSupply}</span>
-                    <span>🚀 {ticker} Live Price: $0.000420 (+5.4%)</span>
-                    <span>🔥 Total Burnt: {isLoading ? '...' : totalBurnt}</span>
-                    <span>💎 Total Supply: {isLoading ? '...' : totalSupply}</span>
-                </motion.div>
+            <div className="container mx-auto px-6 md:px-12 relative z-10 w-full py-16 md:py-24">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    
+                    {/* Left Column: Binance Side (Headline & Subtitle) */}
+                    <div className="lg:col-span-7 flex flex-col text-left">
+                        {/* Binance & Tether Joint Badge */}
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-binance-gold/10 border border-binance-gold/25 text-binance-gold font-sans font-bold text-xs uppercase tracking-widest mb-6 w-fit shadow-md backdrop-blur-sm">
+                            <Flame className="w-4 h-4 text-binance-gold animate-pulse" />
+                            BN-POOL × USD-T Launchpool Promotion
+                        </div>
+
+                        {/* Mega Headline */}
+                        <h1 className="font-space font-extrabold text-[36px] sm:text-[54px] lg:text-[75px] xl:text-[85px] tracking-tighter leading-[0.95] text-shared-white mb-6 uppercase">
+                            <span className="text-binance-gold filter drop-shadow-[0_4px_12px_rgba(243,186,47,0.25)]">WIN</span>
+                            <br />
+                            <span className="text-usdt-green prize-glow drop-shadow-[0_4px_12px_rgba(38,161,123,0.3)]">50,000 USDT</span>
+                            <br />
+                            <span className="text-shared-white">IN THE BIGGEST</span>
+                            <br />
+                            <span className="text-shared-white/90">CRYPTO GIVEAWAY</span>
+                            <br />
+                            <span className="text-shared-white/80 font-bold text-[24px] sm:text-[36px] lg:text-[48px] xl:text-[54px]">OF THE YEAR</span>
+                        </h1>
+
+                        {/* Subtitle */}
+                        <p className="font-sans text-base sm:text-lg lg:text-[19px] text-shared-white/80 max-w-xl leading-relaxed mb-10">
+                            Complete tasks, invite friends and enter for a chance to win real USDT. Safely managed by audited BN-POOL contract structures.
+                        </p>
+
+                        {/* Call to action badges */}
+                        <div className="flex flex-wrap items-center gap-6 mt-2">
+                            <div className="flex items-center gap-2 text-shared-white/60 font-semibold text-sm bg-binance-card/40 px-4 py-2 rounded-xl border border-shared-white/5">
+                                <ShieldCheck className="w-5 h-5 text-usdt-green" /> Smart Contract Audited
+                            </div>
+                            <div className="flex items-center gap-2 text-shared-white/60 font-semibold text-sm bg-binance-card/40 px-4 py-2 rounded-xl border border-shared-white/5">
+                                <Award className="w-5 h-5 text-binance-gold" /> Zero Gas Fee Claims
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right Column: USDT Side (Giveaway Card) */}
+                    <div className="lg:col-span-5 flex justify-center lg:justify-end items-center mt-8 lg:mt-0">
+                        <div className="w-[92vw] sm:w-[520px] h-[620px] bg-shared-white rounded-[32px] p-8 flex flex-col justify-between shadow-2xl border border-shared-gray-200/60 relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-usdt-glow">
+                            {/* Card Background Overlay Lines */}
+                            <div className="absolute inset-0 pointer-events-none opacity-5">
+                                <div className="absolute w-[600px] h-[600px] rounded-full border-[30px] border-usdt-green -right-1/4 -bottom-1/4" />
+                            </div>
+
+                            {/* Header Label inside Card */}
+                            <div className="flex justify-between items-center z-10">
+                                <div className="flex items-center gap-2 bg-usdt-light border border-usdt-green/30 px-3.5 py-1.5 rounded-full text-usdt-green font-space font-bold text-xs uppercase tracking-wider">
+                                    <Flame className="w-4 h-4 text-usdt-green animate-pulse" /> Live Giveaway
+                                </div>
+                                <span className="text-shared-gray-600 font-sans font-bold text-xs uppercase tracking-widest">
+                                    Promotion Pool
+                                </span>
+                            </div>
+
+                            {/* Prize Pool Display */}
+                            <div className="flex flex-col text-left mt-4 z-10">
+                                <span className="text-shared-gray-600 font-sans font-bold text-xs uppercase tracking-widest mb-1.5">
+                                    Total Prize Pool
+                                </span>
+                                <span className="text-[54px] font-space font-black text-shared-black tracking-tight leading-none">
+                                    50,000 <span className="text-usdt-green">USDT</span>
+                                </span>
+                                <div className="w-full bg-shared-gray-100 h-2 rounded-full overflow-hidden mt-4">
+                                    <div className="w-3/4 bg-usdt-green h-full rounded-full" />
+                                </div>
+                            </div>
+
+                            {/* Key Stats inside Card */}
+                            <div className="grid grid-cols-2 gap-6 py-6 border-y border-shared-gray-200/80 my-4 text-left z-10">
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-1.5 text-shared-gray-600 font-bold text-xs uppercase tracking-wider mb-1">
+                                        <Users className="w-4 h-4 text-usdt-green" /> Participants
+                                    </div>
+                                    <span className="text-3xl font-space font-black text-shared-black">
+                                        {liveStats.participants.toLocaleString()}+
+                                    </span>
+                                </div>
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-1.5 text-shared-gray-600 font-bold text-xs uppercase tracking-wider mb-1">
+                                        <Calendar className="w-4 h-4 text-binance-gold" /> Total Entries
+                                    </div>
+                                    <span className="text-3xl font-space font-black text-shared-black">
+                                        {liveStats.entries.toLocaleString()}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Countdown Ticking Component */}
+                            <div className="flex flex-col text-left z-10">
+                                <span className="text-shared-gray-600 font-sans font-bold text-xs uppercase tracking-widest mb-3 text-center">
+                                    GIVEAWAY CLOSES IN
+                                </span>
+                                <div className="grid grid-cols-4 gap-3 text-center">
+                                    {/* Days */}
+                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2.5 border border-shared-gray-200/60 shadow-sm">
+                                        <span className="text-2xl font-space font-black text-shared-black">
+                                            {formatNumber(timeLeft.days)}
+                                        </span>
+                                        <span className="text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Days</span>
+                                    </div>
+                                    {/* Hours */}
+                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2.5 border border-shared-gray-200/60 shadow-sm">
+                                        <span className="text-2xl font-space font-black text-shared-black">
+                                            {formatNumber(timeLeft.hours)}
+                                        </span>
+                                        <span className="text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Hours</span>
+                                    </div>
+                                    {/* Minutes */}
+                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2.5 border border-shared-gray-200/60 shadow-sm">
+                                        <span className="text-2xl font-space font-black text-shared-black">
+                                            {formatNumber(timeLeft.minutes)}
+                                        </span>
+                                        <span className="text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Mins</span>
+                                    </div>
+                                    {/* Seconds */}
+                                    <div className="flex flex-col bg-usdt-green text-shared-white rounded-2xl p-2.5 border border-usdt-dark-green shadow-sm animate-pulse">
+                                        <span className="text-2xl font-space font-black">
+                                            {formatNumber(timeLeft.seconds)}
+                                        </span>
+                                        <span className="text-[10px] font-bold uppercase mt-0.5 opacity-90">Secs</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Claim CTA inside Card */}
+                            <button
+                                onClick={() => document.getElementById('reward-tasks')?.scrollIntoView({ behavior: 'smooth' })}
+                                className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-extrabold py-4 rounded-2xl mt-5 shadow-lg shadow-binance-gold/20 uppercase tracking-widest text-sm premium-btn border border-yellow-400 z-10"
+                            >
+                                claim your 200 $
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
             </div>
-
-            <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10 h-full pt-40">
-
-                {/* Left Column: Text Content */}
-                <motion.div
-                    initial={{ opacity: 0, x: -50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8 }}
-                    className="text-left"
-                >
-                    <div className="flex items-center gap-4 mb-6">
-                        <div className="h-1 w-20 bg-[#F5A623]" />
-                        <span className="text-[#F5A623] font-bold tracking-widest uppercase">The God of Bitcoin</span>
-                    </div>
-
-                    <h1 className="text-6xl md:text-8xl font-black text-white mb-6 leading-tight">
-                        {ticker} <br />
-                        <span className="text-[#F5A623]">IS HERE</span>
-                    </h1>
-
-                    <p className="text-xl text-gray-400 mb-8 max-w-lg leading-relaxed border-l-4 border-[#F5A623] pl-6">
-                        {name} is the world&apos;s first God memecoin. It is built on Bitcoin mechanics but lives on BSC. Created as a memorial for the Norse God Odin. 100% Community Owned.
-                    </p>
-
-                    <div className="flex flex-wrap gap-6">
-                        <button
-                            onClick={() => document.getElementById('buy-section')?.scrollIntoView({ behavior: 'smooth' })}
-                            className="bg-gradient-to-r from-[#F5A623] to-[#D48806] hover:from-[#D48806] hover:to-[#B37004] text-black font-bold py-4 px-10 rounded-full transition-all shadow-[0_0_30px_rgba(245,166,35,0.4)] hover:shadow-[0_0_50px_rgba(245,166,35,0.6)] transform hover:scale-105 active:scale-95 text-lg"
-                        >
-                            BUY TOKEN NOW
-                        </button>
-                        <ConnectButton />
-                    </div>
-                </motion.div>
-
-                {/* Right Column: 3D Coin Image */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1 }}
-                    className="flex items-center justify-center h-[600px] w-full relative"
-                    style={{ perspective: '1000px' }}
-                >
-                    {/* Outer glow rings */}
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div
-                            className="w-[420px] h-[420px] rounded-full border border-[#F5A623]/10"
-                            style={{ animation: 'spin-slow 20s linear infinite' }}
-                        />
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div
-                            className="w-[380px] h-[380px] rounded-full border border-[#F5A623]/20"
-                            style={{ animation: 'spin-slow 15s linear infinite reverse' }}
-                        />
-                    </div>
-
-                    {/* Glow behind coin */}
-                    <div
-                        className="absolute w-[350px] h-[350px] rounded-full pointer-events-none"
-                        style={{
-                            background: 'radial-gradient(circle, rgba(245,166,35,0.35) 0%, rgba(212,136,6,0.15) 50%, transparent 75%)',
-                            filter: 'blur(30px)',
-                            animation: 'pulse-glow 3s ease-in-out infinite',
-                        }}
-                    />
-
-                    {/* The floating image (3D spinning removed to keep text readable) */}
-                    <div
-                        style={{
-                            animation: 'float-image 4s ease-in-out infinite',
-                            filter: 'drop-shadow(0 0 40px rgba(245,166,35,0.7)) drop-shadow(0 20px 60px rgba(245,166,35,0.4))',
-                        }}
-                    >
-                        <Image
-                            src="/herosection.png"
-                            alt="LayerZero Airdrop"
-                            width={500}
-                            height={380}
-                            priority
-                            style={{
-                                objectFit: 'contain',
-                            }}
-                        />
-                    </div>
-
-                    {/* Light reflection streak */}
-                    <div
-                        className="absolute w-[140px] h-[20px] rounded-full pointer-events-none"
-                        style={{
-                            background: 'rgba(255,255,255,0.18)',
-                            filter: 'blur(8px)',
-                            top: '30%',
-                            left: '50%',
-                            transform: 'translateX(-60%) rotate(-30deg)',
-                            animation: 'shimmer 4s ease-in-out infinite',
-                        }}
-                    />
-                </motion.div>
-            </div>
-
-            {/* Scroll Indicator */}
-            <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce z-10 pointer-events-none text-[#F5A623]">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
-            </div>
-
-            {/* CSS Keyframes */}
-            <style>{`
-                @keyframes float-image {
-                    0%, 100% { transform: translateY(0px); }
-                    50% { transform: translateY(-20px); }
-                }
-                @keyframes coin-rotate-y {
-                    0% { transform: rotateY(0deg); }
-                    100% { transform: rotateY(360deg); }
-                }
-                @keyframes pulse-glow {
-                    0%, 100% { opacity: 0.7; transform: scale(1); }
-                    50% { opacity: 1; transform: scale(1.08); }
-                }
-                @keyframes spin-slow {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                }
-                @keyframes shimmer {
-                    0%, 100% { opacity: 0.3; transform: translateX(-60%) rotate(-30deg) scaleX(1); }
-                    50% { opacity: 0.7; transform: translateX(-50%) rotate(-30deg) scaleX(1.3); }
-                }
-            `}</style>
         </section>
     );
 }

@@ -83,4 +83,3 @@ contract LayerZeroToken is ERC20, ERC20Burnable, ERC20Permit, Ownable {
         _mint(to, amount);
     }
 }
-
