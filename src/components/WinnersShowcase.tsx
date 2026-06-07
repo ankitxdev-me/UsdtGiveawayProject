@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Search, Trophy, CheckCircle, ExternalLink, ShieldCheck } from 'lucide-react';
+
+import { Search, Trophy, CheckCircle, ShieldCheck } from 'lucide-react';
 
 interface Winner {
     address: string;
@@ -34,7 +34,7 @@ export default function WinnersShowcase() {
     };
 
     return (
-        <section id="winners" className="py-24 bg-[#F8FFF9] relative z-10 text-shared-black select-none border-b border-shared-gray-200">
+        <section id="winners" className="py-24 bg-[#F8FFF9] relative z-10 text-shared-black select-none border-b border-shared-gray-200 overflow-hidden">
             {/* Soft Ambient Green Glows */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
                 <div className="w-[450px] h-[450px] rounded-full bg-usdt-green/5 blur-[90px]" />
@@ -77,12 +77,8 @@ export default function WinnersShowcase() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto mt-6">
                     {filteredWinners.length > 0 ? (
                         filteredWinners.map((winner, index) => (
-                            <motion.div
+                            <div
                                 key={index}
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.05, duration: 0.4 }}
                                 className="bg-shared-white border border-shared-gray-200/80 rounded-[24px] p-6 flex flex-col justify-between shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1.5 group relative overflow-hidden"
                             >
                                 {/* Inner glow */}
@@ -118,17 +114,9 @@ export default function WinnersShowcase() {
                                         <span className="inline-flex items-center gap-1 text-[9px] font-sans font-bold text-usdt-green bg-usdt-light py-1 px-2.5 rounded-full border border-usdt-green/20">
                                             <CheckCircle className="w-3 h-3" /> Paid Out
                                         </span>
-                                        <a
-                                            href={`https://testnet.bscscan.com/tx/${winner.tx}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 text-[10px] font-space font-black text-shared-gray-600 hover:text-usdt-green transition-colors uppercase tracking-wider border border-shared-gray-200/60 py-1.5 px-3 rounded-lg hover:border-usdt-green/45 hover:bg-slate-50"
-                                        >
-                                            Verify <ExternalLink className="w-3.5 h-3.5" />
-                                        </a>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         ))
                     ) : (
                         <div className="col-span-full text-center py-16 bg-shared-white border border-shared-gray-200 rounded-[24px] shadow-sm">

@@ -31,7 +31,7 @@ export default function Footer() {
                         {/* Social Link Badge list */}
                         <div className="flex gap-4 mt-2">
                             <a
-                                href="https://x.com/BNBCHAIN"
+                                href="https://x.com/airdropnexustea?s=21"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-9 h-9 rounded-lg bg-binance-card hover:bg-binance-gold text-shared-white hover:text-shared-black flex items-center justify-center border border-shared-white/5 transition-all duration-200"
@@ -39,7 +39,7 @@ export default function Footer() {
                                 <Twitter className="w-4 h-4" />
                             </a>
                             <a
-                                href="https://t.me/BNBChain"
+                                href="https://t.me/airdropnexusTeam"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-9 h-9 rounded-lg bg-binance-card hover:bg-binance-gold text-shared-white hover:text-shared-black flex items-center justify-center border border-shared-white/5 transition-all duration-200"

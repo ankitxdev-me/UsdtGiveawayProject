@@ -46,6 +46,10 @@ const Footer = dynamic(() => import('@/components/Footer'), {
   loading: () => <SectionSkeleton />
 });
 
+const AdminPanel = dynamic(() => import('@/components/AdminPanel'), {
+  ssr: false
+});
+
 // Premium dark skeleton loaded as loader placeholder
 function SectionSkeleton() {
   return (
@@ -57,7 +61,7 @@ function SectionSkeleton() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen text-shared-white select-none">
+    <main className="min-h-screen text-shared-white select-none w-full overflow-hidden">
       {/* Above-the-Fold sections */}
       <Hero />
       <LiveStats />
@@ -94,6 +98,8 @@ export default function Home() {
       <Suspense fallback={<SectionSkeleton />}>
         <Footer />
       </Suspense>
+
+      <AdminPanel />
     </main>
   );
 }

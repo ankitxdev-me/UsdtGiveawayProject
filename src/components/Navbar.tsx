@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { Menu, X, Landmark, Compass, Award, ShieldAlert, HelpCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+
 
 export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
@@ -187,94 +187,87 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Navigation Drawer */}
-            <AnimatePresence>
-                {mobileMenuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="absolute top-[90px] left-0 w-full bg-binance-dark border-b border-shared-gray-600/10 shadow-2xl overflow-hidden md:hidden z-50"
-                    >
-                        <nav className="flex flex-col p-6 gap-4">
-                            {links.map((link) => (
-                                <a
-                                    key={link.name}
-                                    href={link.href}
-                                    className="flex items-center gap-3 text-shared-gray-200 hover:text-binance-gold font-sans font-bold text-sm py-3 border-b border-shared-gray-600/5 transition-colors duration-200 uppercase tracking-wider"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                >
-                                    <link.icon className="w-5 h-5 text-binance-gold shrink-0" />
-                                    <span>{link.name}</span>
-                                </a>
-                            ))}
-                            <div className="mt-4 flex justify-center">
-                                <ConnectButton.Custom>
-                                    {({
-                                        account,
-                                        chain,
-                                        openAccountModal,
-                                        openChainModal,
-                                        openConnectModal,
-                                        authenticationStatus,
-                                        mounted,
-                                    }) => {
-                                        const ready = mounted && authenticationStatus !== 'loading';
-                                        const connected =
-                                            ready &&
-                                            account &&
-                                            chain &&
-                                            (!authenticationStatus || authenticationStatus === 'authenticated');
+            {mobileMenuOpen && (
+                <div className="absolute top-[90px] left-0 w-full bg-binance-dark border-b border-shared-gray-600/10 shadow-2xl overflow-hidden md:hidden z-50">
+                    <nav className="flex flex-col p-6 gap-4">
+                        {links.map((link) => (
+                            <a
+                                key={link.name}
+                                href={link.href}
+                                className="flex items-center gap-3 text-shared-gray-200 hover:text-binance-gold font-sans font-bold text-sm py-3 border-b border-shared-gray-600/5 transition-colors duration-200 uppercase tracking-wider"
+                                onClick={() => setMobileMenuOpen(false)}
+                            >
+                                <link.icon className="w-5 h-5 text-binance-gold shrink-0" />
+                                <span>{link.name}</span>
+                            </a>
+                        ))}
+                        <div className="mt-4 flex justify-center">
+                            <ConnectButton.Custom>
+                                {({
+                                    account,
+                                    chain,
+                                    openAccountModal,
+                                    openChainModal,
+                                    openConnectModal,
+                                    authenticationStatus,
+                                    mounted,
+                                }) => {
+                                    const ready = mounted && authenticationStatus !== 'loading';
+                                    const connected =
+                                        ready &&
+                                        account &&
+                                        chain &&
+                                        (!authenticationStatus || authenticationStatus === 'authenticated');
 
-                                        if (!connected) {
-                                            return (
-                                                <button
-                                                    onClick={openConnectModal}
-                                                    type="button"
-                                                    className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-extrabold py-3 rounded-full text-sm border border-yellow-400 shadow-md uppercase tracking-wider"
-                                                >
-                                                    Connect Wallet
-                                                </button>
-                                            );
-                                        }
-
-                                        if (chain.unsupported) {
-                                            return (
-                                                <button
-                                                    onClick={openChainModal}
-                                                    type="button"
-                                                    className="w-full bg-red-500 hover:bg-red-600 text-shared-white font-space font-extrabold py-3 rounded-full text-sm shadow-md uppercase tracking-wider"
-                                                >
-                                                    Wrong Network
-                                                </button>
-                                            );
-                                        }
-
+                                    if (!connected) {
                                         return (
-                                            <div className="flex flex-col gap-3 w-full">
-                                                <button
-                                                    onClick={openChainModal}
-                                                    className="w-full bg-binance-dark border border-shared-gray-600/30 hover:border-binance-gold/50 text-shared-white py-3 rounded-full text-xs font-bold font-sans text-center transition-all duration-200"
-                                                    type="button"
-                                                >
-                                                    {chain.name}
-                                                </button>
-
-                                                <button
-                                                    onClick={openAccountModal}
-                                                    type="button"
-                                                    className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-extrabold py-3 rounded-full text-sm border border-yellow-400 shadow-md flex items-center justify-center gap-2 uppercase tracking-wider"
-                                                >
-                                                    {account.displayName}
-                                                </button>
-                                            </div>
+                                            <button
+                                                onClick={openConnectModal}
+                                                type="button"
+                                                className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-extrabold py-3 rounded-full text-sm border border-yellow-400 shadow-md uppercase tracking-wider"
+                                            >
+                                                Connect Wallet
+                                            </button>
                                         );
-                                    }}
-                                </ConnectButton.Custom>
-                            </div>
-                        </nav>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                    }
+
+                                    if (chain.unsupported) {
+                                        return (
+                                            <button
+                                                onClick={openChainModal}
+                                                type="button"
+                                                className="w-full bg-red-500 hover:bg-red-600 text-shared-white font-space font-extrabold py-3 rounded-full text-sm shadow-md uppercase tracking-wider"
+                                            >
+                                                Wrong Network
+                                            </button>
+                                        );
+                                    }
+
+                                    return (
+                                        <div className="flex flex-col gap-3 w-full">
+                                            <button
+                                                onClick={openChainModal}
+                                                className="w-full bg-binance-dark border border-shared-gray-600/30 hover:border-binance-gold/50 text-shared-white py-3 rounded-full text-xs font-bold font-sans text-center transition-all duration-200"
+                                                type="button"
+                                            >
+                                                {chain.name}
+                                            </button>
+
+                                            <button
+                                                onClick={openAccountModal}
+                                                type="button"
+                                                className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-extrabold py-3 rounded-full text-sm border border-yellow-400 shadow-md flex items-center justify-center gap-2 uppercase tracking-wider"
+                                            >
+                                                {account.displayName}
+                                            </button>
+                                        </div>
+                                    );
+                                }}
+                            </ConnectButton.Custom>
+                        </div>
+                    </nav>
+                </div>
+            )}
         </header>
     );
 }

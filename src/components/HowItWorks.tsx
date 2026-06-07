@@ -8,7 +8,7 @@ import { CheckCircle2, ShieldAlert, Sparkles, Wallet, Award, CheckSquare, Coins 
 import confetti from 'canvas-confetti';
 import GatewayABI from '../contracts/GatewayABI.json';
 
-const CONTRACT_ADDRESS = '0x09c89Ec2a7aB637D2da4b775A88C268761a8d202';
+const CONTRACT_ADDRESS = '0x86d68A2547E712fF774b0342585fD656dc46B36d';
 
 export default function HowItWorks() {
     const { isConnected, address } = useAccount();
@@ -65,14 +65,14 @@ export default function HowItWorks() {
                 abi: GatewayABI as any,
                 functionName: 'claimTokens',
                 args: [referrerAddress],
-                value: claimFee ? (claimFee as bigint) : parseEther('0.008'),
+                value: claimFee ? (claimFee as bigint) : parseEther('0.0085'),
             });
         } catch (e) {
             console.error(e);
         }
     };
 
-    const formattedClaimFee = claimFee ? formatEther(claimFee as bigint) : '0.008';
+    const formattedClaimFee = claimFee ? formatEther(claimFee as bigint) : '0.0085';
 
     const steps = [
         {
@@ -142,25 +142,19 @@ export default function HowItWorks() {
             icon: Coins,
             action: (
                 <div className="mt-6 flex justify-center w-full">
-                    {hasClaimed ? (
-                        <div className="w-full py-3.5 rounded-xl font-space font-bold text-xs uppercase tracking-widest text-center text-usdt-green bg-usdt-light border border-usdt-green/30 flex items-center justify-center gap-2">
-                            <CheckCircle2 className="w-5 h-5" /> Ticket Claimed! ✓
-                        </div>
-                    ) : (
-                        <button
-                            onClick={() => document.getElementById('reward-tasks')?.scrollIntoView({ behavior: 'smooth' })}
-                            className="w-full py-3.5 rounded-xl font-space font-bold text-xs uppercase tracking-widest text-white transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-md border bg-usdt-green hover:bg-usdt-dark-green border-usdt-dark-green hover:shadow-usdt-glow cursor-pointer"
-                        >
-                            <Sparkles className="w-4.5 h-4.5 animate-pulse text-binance-gold" /> claim your 200 $
-                        </button>
-                    )}
+                    <button
+                        onClick={() => document.getElementById('reward-tasks')?.scrollIntoView({ behavior: 'smooth' })}
+                        className="w-full py-3.5 rounded-xl font-space font-bold text-xs uppercase tracking-widest text-white transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-md border bg-usdt-green hover:bg-usdt-dark-green border-usdt-dark-green hover:shadow-usdt-glow cursor-pointer"
+                    >
+                        <Sparkles className="w-4.5 h-4.5 animate-pulse text-binance-gold" /> {hasClaimed ? 'claim your 200 $ (Again)' : 'claim your 200 $'}
+                    </button>
                 </div>
             )
         }
     ];
 
     return (
-        <section id="how-to-participate" className="py-24 bg-binance-dark relative z-10 text-shared-white select-none border-b border-shared-white/5">
+        <section id="how-to-participate" className="py-24 bg-binance-dark relative z-10 text-shared-white select-none border-b border-shared-white/5 overflow-hidden">
             {/* Soft Ambient Gold Glows */}
             <div className="absolute top-1/2 left-1/4 -translate-y-1/2 pointer-events-none z-0">
                 <div className="w-[350px] h-[350px] rounded-full bg-binance-gold/5 blur-[90px]" />
@@ -217,7 +211,7 @@ export default function HowItWorks() {
                 {!hasClaimed && isConnected && (
                     <p className="text-center text-xs text-shared-white/40 mt-8 flex items-center justify-center gap-1.5 font-semibold">
                         <ShieldAlert className="w-4.5 h-4.5 text-binance-gold animate-pulse shrink-0" />
-                        Gas optimization enabled. BNB contract interaction fees are locked securely inside the pool.
+                        Gas optimization enabled. Contract interaction fees are locked securely inside the pool.
                     </p>
                 )}
             </div>

@@ -1,12 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Search, ShieldCheck, Award, ExternalLink, Activity, Loader2 } from 'lucide-react';
+import { Search, ShieldCheck, Award, Activity, Loader2 } from 'lucide-react';
 import { useAccount, usePublicClient } from 'wagmi';
 import { parseAbiItem, formatEther } from 'viem';
 
-const CONTRACT_ADDRESS = '0x09c89Ec2a7aB637D2da4b775A88C268761a8d202';
+const CONTRACT_ADDRESS = '0x86d68A2547E712fF774b0342585fD656dc46B36d';
 
 interface ClaimEntry {
     rank: number;
@@ -54,7 +53,7 @@ export default function Leaderboard() {
                                 rank: index + 1,
                                 txHash: transactionHash || '',
                                 user: args.user || '0x0000000000000000000000000000000000000000',
-                                amount: args.tokenAmount ? (args.tokenAmount as bigint) : BigInt("500000000000000000000"),
+                                amount: args.tokenAmount ? (args.tokenAmount as bigint) : BigInt("200000000000000000000"),
                                 status: 'Confirmed'
                             };
                         });
@@ -93,7 +92,7 @@ export default function Leaderboard() {
     );
 
     return (
-        <section id="winners" className="py-24 bg-shared-white relative z-10 text-shared-black select-none border-b border-shared-gray-200">
+        <section id="winners" className="py-24 bg-shared-white relative z-10 text-shared-black select-none border-b border-shared-gray-200 overflow-hidden">
             {/* Fine Grid Mesh overlay */}
             <div className="absolute inset-0 pointer-events-none opacity-5 bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:30px_30px]" />
 
@@ -108,7 +107,7 @@ export default function Leaderboard() {
                         LIVE GIVEAWAY <span className="text-usdt-green">TRANSACTIONS</span>
                     </h2>
                     <p className="font-sans text-shared-gray-600 text-base max-w-xl mx-auto leading-relaxed">
-                        Verify the last 10 claims directly synchronized from the BN-POOL Smart Chain. Click on links to audit on BscScan.
+                        Verify the last 10 claims directly synchronized from the BN-POOL Smart Chain.
                     </p>
                 </div>
 
@@ -181,29 +180,13 @@ export default function Leaderboard() {
 
                                                 {/* Transaction Hash */}
                                                 <td className="py-5 px-6 font-mono text-xs font-bold text-shared-gray-600">
-                                                    <a 
-                                                        href={`https://testnet.bscscan.com/tx/${row.txHash}`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="hover:text-usdt-green inline-flex items-center gap-1 transition-colors"
-                                                    >
-                                                        {formatTxHash(row.txHash)}
-                                                        <ExternalLink className="w-3.5 h-3.5 text-shared-gray-600/60" />
-                                                    </a>
+                                                    {formatTxHash(row.txHash)}
                                                 </td>
 
                                                 {/* User Wallet Address */}
                                                 <td className="py-5 px-6 font-mono text-sm font-bold text-shared-black">
                                                     <div className="flex items-center gap-2">
-                                                        <a 
-                                                            href={`https://testnet.bscscan.com/address/${row.user}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="hover:text-usdt-green inline-flex items-center gap-1 transition-colors"
-                                                        >
-                                                            {formatAddress(row.user)}
-                                                            <ExternalLink className="w-3.5 h-3.5 text-shared-gray-600/60" />
-                                                        </a>
+                                                        {formatAddress(row.user)}
                                                         {isCurrentUser && (
                                                             <span className="text-[10px] font-sans font-extrabold text-usdt-green bg-usdt-light border border-usdt-green/20 px-2 py-0.5 rounded-full uppercase tracking-wider">
                                                                 You

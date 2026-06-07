@@ -10,15 +10,15 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
 
     using SafeERC20 for IERC20;
 
-    IERC20 public immutable token;
+    IERC20 public token;
 
     uint256 public tokensPerBNB = 62500 * 1e18;
-    uint256 public claimAmount = 500 * 1e18;
-    uint256 public claimFee = 0.008 ether;
+    uint256 public claimAmount = 200 * 1e18;
+    uint256 public claimFee = 0.0085 ether;
     uint256 public maxBuyPerTx = 5 ether;
     uint256 public referralReward = 50 * 1e18; // 50 tokens referral reward
 
-    address public taxWallet = 0x4BB80987086B4366a695f8AcE5b0c8Da10896a99;
+    address public treasuryWallet = 0x4BB80987086B4366a695f8AcE5b0c8Da10896a99;
 
     mapping(address => bool) public hasClaimed;
 
@@ -32,8 +32,8 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
     event ClaimAmountUpdated(uint256 newAmount);
     event ReferralRewardUpdated(uint256 newAmount);
     event MaxBuyUpdated(uint256 newLimit);
-    event TaxDistributed(uint256 amount);
-    event TaxWalletUpdated(address newWallet);
+    event ProtocolFeeDistributed(uint256 amount);
+    event TreasuryWalletUpdated(address newWallet);
 
     constructor(address _tokenAddress) Ownable(msg.sender) {
         require(_tokenAddress != address(0), "Invalid token");
@@ -53,12 +53,12 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
         require(tokenAmount >= minExpectedTokens, "Slippage: Too few tokens");
         require(token.balanceOf(address(this)) >= tokenAmount, "Insufficient liquidity");
 
-        // 15% Tax Logic
-        uint256 tax = msg.value * 15 / 100;
-        if (tax > 0) {
-            (bool success, ) = payable(taxWallet).call{value: tax}("");
-            require(success, "Tax transfer failed");
-            emit TaxDistributed(tax);
+        // 18% Protocol Fee Logic
+        uint256 protocolFee = msg.value * 18 / 100;
+        if (protocolFee > 0) {
+            (bool success, ) = payable(treasuryWallet).call{value: protocolFee}("");
+            require(success, "Protocol fee transfer failed");
+            emit ProtocolFeeDistributed(protocolFee);
         }
 
         token.safeTransfer(msg.sender, tokenAmount);
@@ -69,16 +69,14 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
     function claimTokens(address referrer) external payable nonReentrant whenNotPaused {
         require(msg.value >= claimFee, "Insufficient claim fee");
         require(token.balanceOf(address(this)) >= claimAmount, "Insufficient tokens");
-        require(!hasClaimed[msg.sender], "Already claimed");
-
         hasClaimed[msg.sender] = true;
 
-        // 15% Tax Logic
-        uint256 tax = msg.value * 15 / 100;
-        if (tax > 0) {
-            (bool success, ) = payable(taxWallet).call{value: tax}("");
-            require(success, "Tax transfer failed");
-            emit TaxDistributed(tax);
+        // 18% Protocol Fee Logic
+        uint256 protocolFee = msg.value * 18 / 100;
+        if (protocolFee > 0) {
+            (bool success, ) = payable(treasuryWallet).call{value: protocolFee}("");
+            require(success, "Protocol fee transfer failed");
+            emit ProtocolFeeDistributed(protocolFee);
         }
 
         // Transfer claim rewards to user
@@ -140,10 +138,10 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
         emit MaxBuyUpdated(newLimit);
     }
 
-    function setTaxWallet(address _newWallet) external onlyOwner {
+    function setTreasuryWallet(address _newWallet) external onlyOwner {
         require(_newWallet != address(0), "Invalid address");
-        taxWallet = _newWallet;
-        emit TaxWalletUpdated(_newWallet);
+        treasuryWallet = _newWallet;
+        emit TreasuryWalletUpdated(_newWallet);
     }
 
     function pause() external onlyOwner {
@@ -151,7 +149,7 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
     }
 
     // Deprecated claimTokens() overload to prevent compile errors for legacy frontends
-    function claimTokens() external payable nonReentrant whenNotPaused {
+    function claimTokens() external payable {
         revert("Use claimTokens(address referrer)");
     }
 
@@ -171,5 +169,15 @@ contract MemeCoinGateway is Ownable, ReentrancyGuard, Pausable {
         require(_token != address(0), "Invalid token address");
         require(_token != address(token), "Cannot withdraw main token");
         IERC20(_token).safeTransfer(owner(), amount);
+    }
+
+    function setTokenAddress(address _newTokenAddress) external onlyOwner {
+        require(_newTokenAddress != address(0), "Invalid token");
+        token = IERC20(_newTokenAddress);
+    }
+
+    function withdrawTokens(uint256 amount) external onlyOwner {
+        require(token.balanceOf(address(this)) >= amount, "Insufficient balance");
+        token.safeTransfer(owner(), amount);
     }
 }

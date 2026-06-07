@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+
 
 export default function TrustSection() {
     const logos = [
@@ -66,20 +66,15 @@ export default function TrustSection() {
                     {/* Logo Wrap layout */}
                     <div className="flex flex-wrap items-center justify-center gap-10 md:gap-14 w-full">
                         {logos.map((logo, idx) => (
-                            <motion.div
+                            <div
                                 key={logo.name}
-                                initial={{ opacity: 0, y: 15 }}
-                                whileInView={{ opacity: 0.7, y: 0 }}
-                                viewport={{ once: true }}
-                                whileHover={{ opacity: 1, scale: 1.06 }}
-                                transition={{ duration: 0.25 }}
-                                className="flex items-center gap-2.5 grayscale hover:grayscale-0 cursor-pointer"
+                                className="flex items-center gap-2.5 grayscale hover:grayscale-0 cursor-pointer opacity-70 hover:opacity-100 transition-all duration-200"
                             >
                                 {logo.icon}
                                 <span className="font-space font-extrabold text-md text-shared-black tracking-tight uppercase leading-none">
                                     {logo.name}
                                 </span>
-                            </motion.div>
+                            </div>
                         ))}
                     </div>
                 </div>

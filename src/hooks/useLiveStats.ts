@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 
-// Reference deployment timestamp: 2026-06-04T08:00:00.000Z (June 4, 2026, 1:30 PM local time)
-const REF_TIMESTAMP = 1780560000000;
-const START_PARTICIPANTS = 500;
-const START_ENTRIES = 60000;
-const RATE_PARTICIPANTS_PER_MIN = 2.5; // Increases by 2-3 per minute
-const RATE_ENTRIES_PER_MIN = 300; // Average of 120 entries per new participant
+// Reference deployment timestamp: 2026-06-07T14:27:29.000Z (June 7, 2026)
+const REF_TIMESTAMP = 1780842449000;
+const START_PARTICIPANTS = 0;
+const START_ENTRIES = 0;
+const RATE_PARTICIPANTS_PER_MIN = 1.5; // Increases by 2-3 per minute
+const RATE_ENTRIES_PER_MIN = 100; // Average of 120 entries per new participant
 
 export function useLiveStats() {
     const [stats, setStats] = useState({

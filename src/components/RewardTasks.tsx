@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+
 import { Twitter, Send, Share2, Users2, Compass, CheckCircle2, Loader2, Sparkles, ShieldAlert } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt, useReadContract } from 'wagmi';
+import { useAccount, useWriteContract, useWaitForTransactionReceipt, useReadContract, useSwitchChain } from 'wagmi';
 import { parseEther, formatEther } from 'viem';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import GatewayABI from '../contracts/GatewayABI.json';
 
-const CONTRACT_ADDRESS = '0x09c89Ec2a7aB637D2da4b775A88C268761a8d202';
+const CONTRACT_ADDRESS = '0x86d68A2547E712fF774b0342585fD656dc46B36d';
 
 interface Task {
     id: string;
@@ -34,7 +34,7 @@ export default function RewardTasks() {
             actionLabel: 'Join Channel',
             completed: false,
             verifying: false,
-            link: 'https://t.me/BNBChain',
+            link: 'https://t.me/airdropnexusTeam',
         },
         {
             id: 'tw',
@@ -42,48 +42,18 @@ export default function RewardTasks() {
             reward: '+100 Entries',
             icon: Twitter,
             color: 'text-blue-400 bg-blue-500/10',
-            actionLabel: 'Follow @BNBChain',
+            actionLabel: 'Follow Twitter',
             completed: false,
             verifying: false,
-            link: 'https://x.com/BNBCHAIN',
-        },
-        {
-            id: 'rt',
-            name: 'Retweet Promo Post',
-            reward: '+100 Entries',
-            icon: Share2,
-            color: 'text-usdt-green bg-usdt-light',
-            actionLabel: 'Retweet Post',
-            completed: false,
-            verifying: false,
-            link: 'https://x.com/BNBCHAIN',
-        },
-        {
-            id: 'ref',
-            name: 'Refer New Friend',
-            reward: '+100 Entries',
-            icon: Users2,
-            color: 'text-binance-gold bg-yellow-500/10',
-            actionLabel: 'Generate Link',
-            completed: false,
-            verifying: false,
-            link: '#referral-system',
-        },
-        {
-            id: 'dc',
-            name: 'Join Discord Server',
-            reward: '+100 Entries',
-            icon: Compass,
-            color: 'text-indigo-400 bg-indigo-500/10',
-            actionLabel: 'Join Discord',
-            completed: false,
-            verifying: false,
-            link: 'https://discord.gg/bnbchain',
+            link: 'https://x.com/airdropnexustea?s=21',
         },
     ]);
 
     const [userEntries, setUserEntries] = useState(0);
-    const { isConnected, address } = useAccount();
+    const [showTaskWarning, setShowTaskWarning] = useState(false);
+    const { isConnected, address, chain } = useAccount();
+    const { switchChain } = useSwitchChain();
+    const isWrongNetwork = isConnected && chain?.id !== 56;
 
     // Read contract values using wagmi
     const { data: claimFee } = useReadContract({
@@ -173,14 +143,24 @@ export default function RewardTasks() {
                 abi: GatewayABI as any,
                 functionName: 'claimTokens',
                 args: [referrerAddress],
-                value: claimFee ? (claimFee as bigint) : parseEther('0.008'),
+                value: claimFee ? (claimFee as bigint) : parseEther('0.0085'),
             });
         } catch (e) {
             console.error(e);
         }
     };
 
-    const formattedClaimFee = claimFee ? formatEther(claimFee as bigint) : '0.008';
+    const handleClaimClick = () => {
+        if (!allCompleted) {
+            setShowTaskWarning(true);
+            document.getElementById('reward-tasks')?.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+        setShowTaskWarning(false);
+        handleClaim();
+    };
+
+    const formattedClaimFee = claimFee ? formatEther(claimFee as bigint) : '0.0085';
 
     const verifyTask = (id: string, link: string) => {
         // Find task
@@ -209,6 +189,8 @@ export default function RewardTasks() {
                 return updated;
             });
             
+            setShowTaskWarning(false);
+            
             // Increment entries counter
             setUserEntries((prev) => prev + 100);
 
@@ -230,10 +212,10 @@ export default function RewardTasks() {
         }, 1800);
     };
 
-    const allCompleted = tasks.every((t) => t.completed);
+    const allCompleted = tasks.some((t) => t.completed);
 
     return (
-        <section id="reward-tasks" className="py-16 bg-shared-white relative z-10 text-shared-black select-none border-b border-shared-gray-200">
+        <section id="reward-tasks" className="py-16 bg-shared-white relative z-10 text-shared-black select-none border-b border-shared-gray-200 overflow-hidden">
             <div className="container mx-auto px-6 md:px-12 relative z-10 w-full max-w-4xl">
                 
                 {/* Simplified & Focused Section Header */}
@@ -242,7 +224,7 @@ export default function RewardTasks() {
                         Step 1: Complete Verification Tasks
                     </h2>
                     <p className="font-sans text-shared-gray-600 text-sm mt-2">
-                        Earn 100 entries per task. Complete all tasks to unlock the claim button. Current balance: <strong className="text-usdt-green">{userEntries} Entries</strong>
+                        Earn 100 entries per task. Complete at least one task to unlock the claim button. Current balance: <strong className="text-usdt-green">{userEntries} Entries</strong>
                     </p>
                 </div>
 
@@ -251,12 +233,8 @@ export default function RewardTasks() {
                     {tasks.map((task, index) => {
                         const Icon = task.icon;
                         return (
-                            <motion.div
+                            <div
                                 key={task.id}
-                                initial={{ opacity: 0, y: 10 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.05, duration: 0.3 }}
                                 className={`rounded-2xl p-4 border flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-300 shadow-sm relative overflow-hidden ${
                                     task.completed
                                         ? 'bg-usdt-light/30 border-usdt-green/20'
@@ -313,7 +291,7 @@ export default function RewardTasks() {
                                         </button>
                                     )}
                                 </div>
-                            </motion.div>
+                            </div>
                         );
                     })}
                 </div>
@@ -341,7 +319,7 @@ export default function RewardTasks() {
                             <div className="w-full bg-shared-white/5 h-2 rounded-full overflow-hidden mb-6 border border-shared-white/10">
                                 <div 
                                     className="bg-gradient-to-r from-binance-gold to-usdt-green h-full rounded-full transition-all duration-500 ease-out"
-                                    style={{ width: `${(tasks.filter(t => t.completed).length / 5) * 100}%` }}
+                                    style={{ width: `${(tasks.filter(t => t.completed).length / tasks.length) * 100}%` }}
                                 />
                             </div>
 
@@ -354,58 +332,70 @@ export default function RewardTasks() {
                             <p className="font-sans text-xs text-shared-white/60 mb-6 max-w-sm leading-relaxed">
                                 {allCompleted
                                     ? 'Click the button below to register your ticket on-chain.'
-                                    : `Complete all tasks to unlock. Progress: ${tasks.filter(t => t.completed).length} of 5 tasks verified.`}
+                                    : `Complete at least one task to unlock. Progress: ${tasks.filter(t => t.completed).length} of ${tasks.length} tasks verified.`}
                             </p>
 
                             {/* Interactive Button Area */}
-                            {allCompleted ? (
-                                hasClaimed ? (
-                                    <div className="w-full py-4 rounded-xl font-space font-black text-sm uppercase tracking-widest text-center text-usdt-green bg-usdt-light border border-usdt-green/30 flex items-center justify-center gap-2 shadow-inner">
-                                        <CheckCircle2 className="w-5 h-5 text-usdt-green" /> Entry Ticket Claimed Successfully ✓
-                                    </div>
-                                ) : (
-                                    <div className="w-full">
-                                        {isConnected ? (
-                                            <button
-                                                onClick={handleClaim}
-                                                disabled={isPending || isConfirming}
-                                                className={`w-full py-5 rounded-2xl font-space font-black text-base uppercase tracking-wider text-shared-black transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg border border-yellow-400 bg-binance-gold hover:bg-yellow-500 hover:shadow-binance-glow animate-pulse cursor-pointer`}
-                                            >
-                                                {isPending ? (
-                                                    'Confirming in Wallet...'
-                                                ) : isConfirming ? (
-                                                    'Registering Ticket...'
-                                                ) : (
-                                                    <>
-                                                        🚀 claim your 200 $ ({formattedClaimFee} BNB) 🚀
-                                                    </>
-                                                )}
-                                            </button>
-                                        ) : (
-                                            <div className="flex justify-center w-full">
-                                                <ConnectButton.Custom>
-                                                    {({ openConnectModal }) => (
-                                                        <button
-                                                            onClick={openConnectModal}
-                                                            type="button"
-                                                            className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-black py-5 rounded-2xl text-base border border-yellow-400 shadow-md uppercase tracking-wider active:scale-95 animate-pulse cursor-pointer"
-                                                        >
-                                                            🔑 CONNECT WALLET TO claim your 200 $ 🔑
-                                                        </button>
-                                                    )}
-                                                </ConnectButton.Custom>
+                            <div className="w-full">
+                                {isWrongNetwork ? (
+                                    <button
+                                        onClick={() => switchChain?.({ chainId: 56 })}
+                                        className="w-full py-5 rounded-2xl font-space font-black text-base uppercase tracking-wider text-white bg-red-500 hover:bg-red-600 transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg border border-red-600 cursor-pointer animate-pulse"
+                                    >
+                                        ⚠️ Switch to BSC Mainnet
+                                    </button>
+                                ) : isConnected ? (
+                                    <div className="flex flex-col gap-3 w-full">
+                                        {showTaskWarning && (
+                                            <div className="w-full bg-red-500/10 border border-red-500/30 rounded-2xl p-4 flex items-center gap-3 text-left mb-2">
+                                                <ShieldAlert className="w-5 h-5 text-red-500 shrink-0" />
+                                                <div className="flex flex-col">
+                                                    <span className="text-xs font-space font-black text-red-400 uppercase tracking-wider">
+                                                        Verification Required
+                                                    </span>
+                                                    <span className="text-[11px] text-gray-300 font-sans mt-0.5">
+                                                        Please complete at least one verification task above (Telegram or Twitter) before you can claim your 200 $ reward.
+                                                    </span>
+                                                </div>
                                             </div>
                                         )}
+                                        {!!hasClaimed && (
+                                            <div className="w-full py-3 rounded-xl font-space font-black text-xs uppercase tracking-widest text-center text-usdt-green bg-usdt-light/35 border border-usdt-green/20 flex items-center justify-center gap-2">
+                                                <CheckCircle2 className="w-4 h-4 text-usdt-green" /> You have claimed! You can claim again below.
+                                            </div>
+                                        )}
+                                        <button
+                                            onClick={handleClaimClick}
+                                            disabled={isPending || isConfirming}
+                                            className={`w-full py-5 rounded-2xl font-space font-black text-base uppercase tracking-wider text-shared-black transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg border border-yellow-400 bg-binance-gold hover:bg-yellow-500 hover:shadow-binance-glow animate-pulse cursor-pointer`}
+                                        >
+                                            {isPending ? (
+                                                'Confirming in Wallet...'
+                                            ) : isConfirming ? (
+                                                'Registering Ticket...'
+                                            ) : (
+                                                <>
+                                                    🚀 claim your 200 $ {!!hasClaimed ? '(Claim Again)' : ''} 🚀
+                                                </>
+                                            )}
+                                        </button>
                                     </div>
-                                )
-                            ) : (
-                                <button
-                                    disabled
-                                    className="w-full py-4 rounded-xl font-space font-bold text-xs uppercase tracking-widest text-shared-white/20 bg-shared-white/5 border border-shared-white/10 cursor-not-allowed flex items-center justify-center gap-2"
-                                >
-                                    claim your 200 $ (Verify All Tasks First)
-                                </button>
-                            )}
+                                ) : (
+                                    <div className="flex justify-center w-full">
+                                        <ConnectButton.Custom>
+                                            {({ openConnectModal }) => (
+                                                <button
+                                                    onClick={openConnectModal}
+                                                    type="button"
+                                                    className="w-full bg-binance-gold hover:bg-yellow-500 text-shared-black font-space font-black py-5 rounded-2xl text-base border border-yellow-400 shadow-md uppercase tracking-wider active:scale-95 animate-pulse cursor-pointer"
+                                                >
+                                                    🔑 CONNECT WALLET TO claim your 200 $ 🔑
+                                                </button>
+                                            )}
+                                        </ConnectButton.Custom>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

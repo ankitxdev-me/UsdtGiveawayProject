@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+
 import { ChevronDown, HelpCircle, ShieldCheck } from 'lucide-react';
 
 interface FAQItemData {
@@ -13,7 +13,7 @@ export default function FAQ() {
     const faqs: FAQItemData[] = [
         {
             question: "Is this free?",
-            answer: "Yes, participating in the giveaway, joining the Telegram channels, following on Twitter, and collecting promotional entries is completely free. However, when claiming your cryptographically secured drawing ticket on-chain, a minor gatekeeper fee of 0.008 BNB applies. This gas and smart contract fee is processed by the blockchain node network to prevent Sybil bot abuse and secure absolute pool transparency."
+            answer: "Yes, participating in the giveaway, joining the Telegram channels, following on Twitter, and collecting promotional entries is completely free. However, when claiming your cryptographically secured drawing ticket on-chain, a minor gatekeeper fee of 0.0085 BNB applies. This gas and smart contract fee is processed by the blockchain node network to prevent Sybil bot abuse and secure absolute pool transparency."
         },
         {
             question: "How do winners get paid?",
@@ -34,7 +34,7 @@ export default function FAQ() {
     ];
 
     return (
-        <section id="faq" className="py-24 bg-shared-white relative z-10 text-shared-black select-none border-b border-shared-gray-200">
+        <section id="faq" className="py-24 bg-shared-white relative z-10 text-shared-black select-none border-b border-shared-gray-200 overflow-hidden">
             {/* Soft Ambient Glows */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
                 <div className="w-[500px] h-[500px] rounded-full bg-usdt-green/5 blur-[80px]" />
@@ -76,11 +76,7 @@ function FAQItem({ faq, index }: { faq: FAQItemData; index: number }) {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.05, duration: 0.45 }}
+        <div
             className="border border-shared-gray-200/80 rounded-2xl overflow-hidden bg-shared-white shadow-sm transition-all duration-300 hover:border-shared-gray-300 hover:shadow-md"
         >
             <button
@@ -94,21 +90,11 @@ function FAQItem({ faq, index }: { faq: FAQItemData; index: number }) {
                 <ChevronDown className={`w-5 h-5 text-usdt-green shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
             
-            <AnimatePresence initial={false}>
-                {isOpen && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: 'easeInOut' }}
-                        className="overflow-hidden"
-                    >
-                        <div className="p-6 pt-0 font-sans text-sm text-shared-gray-600 leading-relaxed border-t border-slate-100 bg-slate-50/20">
-                            {faq.answer}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </motion.div>
+            {isOpen && (
+                <div className="p-6 pt-0 font-sans text-sm text-shared-gray-600 leading-relaxed border-t border-slate-100 bg-slate-50/20">
+                    {faq.answer}
+                </div>
+            )}
+        </div>
     );
 }

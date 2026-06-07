@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+
 import { Copy, Check, Users, Sparkles, Share2, HelpCircle } from 'lucide-react';
 import { useAccount } from 'wagmi';
 
@@ -29,7 +29,7 @@ export default function ReferralSystem() {
     };
 
     return (
-        <section id="referral-system" className="py-24 bg-binance-dark relative z-10 text-shared-white select-none border-b border-shared-white/5">
+        <section id="referral-system" className="py-24 bg-binance-dark relative z-10 text-shared-white select-none border-b border-shared-white/5 overflow-hidden">
             {/* Ambient glows inside dark referral segment */}
             <div className="absolute right-0 top-1/4 w-[400px] h-[400px] bg-usdt-green/5 rounded-full blur-[100px] pointer-events-none" />
             <div className="absolute left-[10%] bottom-[10%] w-[300px] h-[300px] bg-binance-gold/5 rounded-full blur-[90px] pointer-events-none" />
@@ -101,13 +101,7 @@ export default function ReferralSystem() {
 
                     {/* Right 7 Columns: Spec Referral Box with background: linear-gradient(135deg, #F3BA2F, #26A17B) */}
                     <div className="lg:col-span-7 w-full flex justify-center">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5 }}
-                            className="w-full bg-gradient-to-br from-binance-gold to-usdt-green rounded-[32px] p-8 text-left shadow-2xl relative overflow-hidden group transition-all duration-300 hover:shadow-usdt-glow border border-shared-white/10"
-                        >
+                        <div className="w-full bg-gradient-to-br from-binance-gold to-usdt-green rounded-[32px] p-8 text-left shadow-2xl relative overflow-hidden group transition-all duration-300 hover:shadow-usdt-glow border border-shared-white/10">
                             {/* Decorative Grid Mesh */}
                             <div className="absolute inset-0 pointer-events-none opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-[size:16px_16px]" />
 
@@ -152,7 +146,7 @@ export default function ReferralSystem() {
                                     </button>
                                 </div>
                             </div>
-                        </motion.div>
+                        </div>
                     </div>
 
                 </div>

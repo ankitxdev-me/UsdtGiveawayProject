@@ -45,11 +45,11 @@ export default function Hero() {
     return (
         <section 
             id="hero" 
-            className="relative min-h-screen w-full flex items-center pt-24 overflow-hidden z-10 select-none bg-cover bg-center bg-no-repeat"
+            className="relative min-h-screen w-full flex items-center pt-24 overflow-hidden z-10 select-none bg-binance-dark bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/banner-ng.jpg')" }}
         >
-            {/* Background Overlay to ensure text readability */}
-            <div className="absolute inset-0 bg-black/65 pointer-events-none z-0" />
+            {/* Gradient Overlay to ensure text readability */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-black/10 pointer-events-none z-0" />
 
             {/* Split Decorative Background Glows */}
             <div className="absolute inset-0 pointer-events-none z-0">
@@ -99,7 +99,7 @@ export default function Hero() {
 
                     {/* Right Column: USDT Side (Giveaway Card) */}
                     <div className="lg:col-span-5 flex justify-center lg:justify-end items-center mt-8 lg:mt-0">
-                        <div className="w-[92vw] sm:w-[520px] h-[620px] bg-shared-white rounded-[32px] p-8 flex flex-col justify-between shadow-2xl border border-shared-gray-200/60 relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-usdt-glow">
+                        <div className="w-full max-w-[520px] h-[620px] bg-shared-white rounded-[32px] p-5 sm:p-8 flex flex-col justify-between shadow-2xl border border-shared-gray-200/60 relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-usdt-glow">
                             {/* Card Background Overlay Lines */}
                             <div className="absolute inset-0 pointer-events-none opacity-5">
                                 <div className="absolute w-[600px] h-[600px] rounded-full border-[30px] border-usdt-green -right-1/4 -bottom-1/4" />
@@ -153,34 +153,34 @@ export default function Hero() {
                                 <span className="text-shared-gray-600 font-sans font-bold text-xs uppercase tracking-widest mb-3 text-center">
                                     GIVEAWAY CLOSES IN
                                 </span>
-                                <div className="grid grid-cols-4 gap-3 text-center">
+                                <div className="grid grid-cols-4 gap-2 sm:gap-3 text-center">
                                     {/* Days */}
-                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2.5 border border-shared-gray-200/60 shadow-sm">
-                                        <span className="text-2xl font-space font-black text-shared-black">
+                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2 sm:p-2.5 border border-shared-gray-200/60 shadow-sm">
+                                        <span className="text-xl sm:text-2xl font-space font-black text-shared-black">
                                             {formatNumber(timeLeft.days)}
                                         </span>
-                                        <span className="text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Days</span>
+                                        <span className="text-[9px] sm:text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Days</span>
                                     </div>
                                     {/* Hours */}
-                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2.5 border border-shared-gray-200/60 shadow-sm">
-                                        <span className="text-2xl font-space font-black text-shared-black">
+                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2 sm:p-2.5 border border-shared-gray-200/60 shadow-sm">
+                                        <span className="text-xl sm:text-2xl font-space font-black text-shared-black">
                                             {formatNumber(timeLeft.hours)}
                                         </span>
-                                        <span className="text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Hours</span>
+                                        <span className="text-[9px] sm:text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Hours</span>
                                     </div>
                                     {/* Minutes */}
-                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2.5 border border-shared-gray-200/60 shadow-sm">
-                                        <span className="text-2xl font-space font-black text-shared-black">
+                                    <div className="flex flex-col bg-shared-gray-100/90 rounded-2xl p-2 sm:p-2.5 border border-shared-gray-200/60 shadow-sm">
+                                        <span className="text-xl sm:text-2xl font-space font-black text-shared-black">
                                             {formatNumber(timeLeft.minutes)}
                                         </span>
-                                        <span className="text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Mins</span>
+                                        <span className="text-[9px] sm:text-[10px] font-bold text-shared-gray-600 uppercase mt-0.5">Mins</span>
                                     </div>
                                     {/* Seconds */}
-                                    <div className="flex flex-col bg-usdt-green text-shared-white rounded-2xl p-2.5 border border-usdt-dark-green shadow-sm animate-pulse">
-                                        <span className="text-2xl font-space font-black">
+                                    <div className="flex flex-col bg-usdt-green text-shared-white rounded-2xl p-2 sm:p-2.5 border border-usdt-dark-green shadow-sm animate-pulse">
+                                        <span className="text-xl sm:text-2xl font-space font-black">
                                             {formatNumber(timeLeft.seconds)}
                                         </span>
-                                        <span className="text-[10px] font-bold uppercase mt-0.5 opacity-90">Secs</span>
+                                        <span className="text-[9px] sm:text-[10px] font-bold uppercase mt-0.5 opacity-90">Secs</span>
                                     </div>
                                 </div>
                             </div>

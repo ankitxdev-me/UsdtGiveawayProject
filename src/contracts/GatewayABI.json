@@ -217,7 +217,7 @@
         "type": "uint256"
       }
     ],
-    "name": "TaxDistributed",
+    "name": "ProtocolFeeDistributed",
     "type": "event"
   },
   {
@@ -230,7 +230,7 @@
         "type": "address"
       }
     ],
-    "name": "TaxWalletUpdated",
+    "name": "TreasuryWalletUpdated",
     "type": "event"
   },
   {
@@ -577,7 +577,7 @@
         "type": "address"
       }
     ],
-    "name": "setTaxWallet",
+    "name": "setTreasuryWallet",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -597,7 +597,7 @@
   },
   {
     "inputs": [],
-    "name": "taxWallet",
+    "name": "treasuryWallet",
     "outputs": [
       {
         "internalType": "address",
@@ -657,6 +657,32 @@
   {
     "inputs": [],
     "name": "withdrawBNB",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_newTokenAddress",
+        "type": "address"
+      }
+    ],
+    "name": "setTokenAddress",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "withdrawTokens",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
